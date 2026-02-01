@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { FaBars, FaTimes } from 'react-icons/fa';
+import { Link, useLocation } from 'react-router-dom';
 
 const Navbar = () => {
     const [scrolled, setScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const location = useLocation();
 
     useEffect(() => {
         const handleScroll = () => {
@@ -14,10 +16,10 @@ const Navbar = () => {
     }, []);
 
     const navLinks = [
-        { name: 'Features', href: '#features' },
-        { name: 'Pricing', href: '#rates' },
-        { name: 'Security', href: '#security' },
-        { name: 'Developers', href: '#devs' },
+        { name: 'Features', path: '/#features' },
+        { name: 'About', path: '/about' },
+        { name: 'Blog', path: '/blog' },
+        { name: 'Developers', path: '/#devs' },
     ];
 
     return (
@@ -29,24 +31,34 @@ const Navbar = () => {
             zIndex: 1000,
             padding: '20px 0',
             transition: 'all 0.3s ease',
-            backgroundColor: scrolled ? 'rgba(10, 10, 10, 0.8)' : 'transparent',
+            backgroundColor: scrolled || mobileMenuOpen ? 'rgba(10, 10, 10, 0.95)' : 'transparent',
             backdropFilter: scrolled ? 'blur(10px)' : 'none',
             borderBottom: scrolled ? '1px solid rgba(255, 255, 255, 0.05)' : 'none'
         }}>
             <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <a href="#" style={{ fontSize: '1.5rem', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Link to="/" style={{ fontSize: '1.5rem', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ color: '#fff' }}>Annexa</span><span className="text-gradient">Pay</span>
-                </a>
+                </Link>
 
                 {/* Desktop Menu */}
                 <ul style={{ display: 'flex', gap: '40px', alignItems: 'center' }} className="desktop-menu">
                     {navLinks.map((link) => (
                         <li key={link.name}>
-                            <a href={link.href} style={{ color: 'var(--color-text-muted)', fontSize: '0.95rem', fontWeight: '500', transition: 'color 0.3s' }}
-                                onMouseOver={(e) => e.target.style.color = '#fff'}
-                                onMouseOut={(e) => e.target.style.color = 'var(--color-text-muted)'}>
-                                {link.name}
-                            </a>
+                            {link.path.startsWith('/#') ? (
+                                <a href={link.path.substring(1)} style={{ color: 'var(--color-text-muted)', fontSize: '0.95rem', fontWeight: '500', transition: 'color 0.3s' }}
+                                    onMouseOver={(e) => e.target.style.color = '#fff'}
+                                    onMouseOut={(e) => e.target.style.color = 'var(--color-text-muted)'}>
+                                    {link.name}
+                                </a>
+                            ) : (
+                                <Link to={link.path} style={{ color: location.pathname === link.path ? '#fff' : 'var(--color-text-muted)', fontSize: '0.95rem', fontWeight: '500', transition: 'color 0.3s' }}
+                                    onMouseOver={(e) => e.target.style.color = '#fff'}
+                                    onMouseOut={(e) => {
+                                        if (location.pathname !== link.path) e.target.style.color = 'var(--color-text-muted)';
+                                    }}>
+                                    {link.name}
+                                </Link>
+                            )}
                         </li>
                     ))}
                 </ul>
@@ -64,23 +76,29 @@ const Navbar = () => {
             {/* Mobile Menu */}
             {mobileMenuOpen && (
                 <div style={{
-                    position: 'absolute',
-                    top: '100%',
+                    position: 'fixed',
+                    top: '80px',
                     left: 0,
                     width: '100%',
+                    height: 'calc(100vh - 80px)',
                     backgroundColor: '#0a0a0a',
                     padding: '20px',
-                    borderBottom: '1px solid rgba(255,255,255,0.1)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '20px'
                 }}>
                     {navLinks.map((link) => (
-                        <a key={link.name} href={link.href} onClick={() => setMobileMenuOpen(false)} style={{ fontSize: '1.1rem', color: '#fff' }}>
-                            {link.name}
-                        </a>
+                        link.path.startsWith('/#') ? (
+                            <a key={link.name} href={link.path.substring(1)} onClick={() => setMobileMenuOpen(false)} style={{ fontSize: '1.2rem', color: '#fff' }}>
+                                {link.name}
+                            </a>
+                        ) : (
+                            <Link key={link.name} to={link.path} onClick={() => setMobileMenuOpen(false)} style={{ fontSize: '1.2rem', color: '#fff' }}>
+                                {link.name}
+                            </Link>
+                        )
                     ))}
-                    <button className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>Get Started</button>
+                    <button className="btn-primary" style={{ width: '100%', justifyContent: 'center', marginTop: 'auto' }}>Get Started</button>
                 </div>
             )}
 
